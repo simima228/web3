@@ -304,10 +304,10 @@ function drawAxis(x1, y1, x2, y2, options = {}) {
 function drawLabels() {
     const r = getCurrentR();
     const labels = [
-        [r, "R"],
-        [r / 2, "R/2"],
-        [-r / 2, "−R/2"],
-        [-r, "−R"],
+        [r, r],
+        [r / 2, r / 2],
+        [-r / 2, -r / 2],
+        [-r, -r],
     ];
 
     ctx.save();
@@ -454,6 +454,7 @@ async function request(params, method = "GET") {
         headers: { Accept: "application/json" },
     });
 
+
     let data;
     try {
         data = await response.json();
@@ -468,12 +469,39 @@ async function request(params, method = "GET") {
     return data;
 }
 
-form.addEventListener("submit", async (event) => {
-    event.preventDefault();
-
+async function submitPoint(point, fromCanvas = false) {
     if (requestPending) {
         return;
     }
+
+    requestPending = true;
+    submitButton.disabled = true;
+
+    try {
+        const params = new URLSearchParams({
+            x: formatNumber(point.x),
+            y: formatNumber(point.y),
+            r: String(point.r),
+        });
+        if (fromCanvas) {
+            params.set("source", "canvas");
+        }
+        const payload = await request(params);
+
+        records = payload.history;
+        renderHistory();
+        drawPlane();
+        showResult(payload);
+    } catch (error) {
+        showErrors({ network: error.message });
+    } finally {
+        requestPending = false;
+        submitButton.disabled = false;
+    }
+}
+
+form.addEventListener("submit", async (event) => {
+    event.preventDefault();
 
     const htmlErrors = htmlValidity();
     if (Object.keys(htmlErrors).length > 0) {
@@ -494,43 +522,19 @@ form.addEventListener("submit", async (event) => {
         return;
     }
 
-    requestPending = true;
-    submitButton.disabled = true;
-
-    try {
-        const params = new URLSearchParams({
-            x: formatNumber(point.x),
-            y: formatNumber(point.y),
-            r: String(point.r),
-        });
-        const payload = await request(params);
-
-        records = payload.history;
-        renderHistory();
-        drawPlane();
-        showResult(payload);
-    } catch (error) {
-        showErrors({ network: error.message });
-    } finally {
-        requestPending = false;
-        submitButton.disabled = false;
-    }
+    await submitPoint(point);
 });
 
 form.addEventListener("reset", clearResult);
 
-canvas.addEventListener("click", (event) => {
+canvas.addEventListener("click", async (event) => {
     const { x, y } = pointerToMath(event);
 
     if (x < X_VALUES[0] || x > X_VALUES[X_VALUES.length - 1] || y <= Y_MIN || y >= Y_MAX) {
         showErrors({ canvas: `X должен быть от ${X_VALUES[0]} до ${X_VALUES[X_VALUES.length - 1]}, Y — больше ${Y_MIN} и меньше ${Y_MAX}` });
         return;
     }
-
-    const selectedX = X_VALUES.reduce((nearest, value) => Math.abs(value - x) < Math.abs(nearest - x) ? value : nearest);
-    form.elements.x.value = String(selectedX);
-    form.elements.y.value = String(y);
-    form.requestSubmit();
+    await submitPoint({ x, y, r: getCurrentR() }, true);
 });
 
 document.getElementById("clear-history").addEventListener("click", async (event) => {

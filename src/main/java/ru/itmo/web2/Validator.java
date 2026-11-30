@@ -18,6 +18,10 @@ public final class Validator {
 
         if (request.x() == null || !Double.isFinite(request.x())) {
             errors.add("Параметр X отсутствует или не является числом");
+        } else if (request.fromCanvas()) {
+            if (request.x() < X_VALUES[0] || request.x() > X_VALUES[X_VALUES.length - 1]) {
+                errors.add("X должен быть от -5 до 3");
+            }
         } else if (notContains(request.x(), X_VALUES)) {
             errors.add("X должен быть целым числом от -5 до 3");
         }

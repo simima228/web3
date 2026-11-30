@@ -5,14 +5,15 @@ import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
 
-public record Request(Double x, Double y, Double r) {
+public record Request(Double x, Double y, Double r, boolean fromCanvas) {
 
     public static Request parse(String queryString) {
         Map<String, String> params = split(queryString);
         return new Request(
                 number(params.get("x")),
                 number(params.get("y")),
-                number(params.get("r"))
+                number(params.get("r")),
+                "canvas".equals(params.get("source"))
         );
     }
 
