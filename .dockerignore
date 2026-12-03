@@ -1,5 +1,5 @@
-.git
-.gradle
-.gradle-user
-.idea
-build
+*
+!build.gradle.kts
+!settings.gradle.kts
+!deploy/
+!src/

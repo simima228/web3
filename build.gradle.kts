@@ -1,33 +1,10 @@
-plugins {
-    id("java")
-}
+plugins { war }
 
-group = "ru.itmo.web2"
-version = "1.0"
-
-java {
-    toolchain {
-        languageVersion = JavaLanguageVersion.of(17)
-    }
-}
-
-repositories {
-    mavenCentral()
-}
-
+group = "ru.itmo.web3"
+java { toolchain.languageVersion.set(JavaLanguageVersion.of(17)) }
+repositories { mavenCentral() }
 dependencies {
-    implementation(files("libs/fastcgi-lib.jar"))
+    providedCompile("jakarta.platform:jakarta.jakartaee-api:11.0.0")
 }
-
-tasks.jar {
-    manifest {
-        attributes["Main-Class"] = "ru.itmo.web2.Main"
-    }
-
-    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
-
-    from(configurations.runtimeClasspath.get().map { if (it.isDirectory) it else zipTree(it) })
-
-    archiveFileName = "fcgi-server.jar"
-}
-
+tasks.war { archiveFileName.set("web3.war") }
+tasks.withType<JavaCompile>().configureEach { options.encoding = "UTF-8" }

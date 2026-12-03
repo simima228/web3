@@ -1,18 +1,35 @@
-name: web-lab2
-
+name: web3
 services:
-  fastcgi:
-    build: .
-    image: web-lab2-fastcgi:local
-    restart: unless-stopped
-
-  web:
-    image: httpd:2.4
-    ports:
-      - "127.0.0.1:${WEB_PORT:-8080}:80"
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: web3
+      POSTGRES_USER: web3
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD}
     volumes:
-      - ./web:/usr/local/apache2/htdocs:ro
-      - ./httpd/httpd.conf:/usr/local/apache2/conf/httpd.conf:ro
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U web3 -d web3"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  app:
+    build: .
     depends_on:
-      - fastcgi
-    restart: unless-stopped
+      db:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/web3
+      DB_USER: web3
+      DB_PASSWORD: ${DB_PASSWORD}
+      USER_PASSWORD: ${USER_PASSWORD:?Set USER_PASSWORD}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Set ADMIN_PASSWORD}
+      STUDENT: ${STUDENT:-}
+      STUDENT_GROUP: ${STUDENT_GROUP:-}
+      VARIANT: ${VARIANT:-}
+      JAVA_OPTS_APPEND: -Djboss.socket.binding.port-offset=${PORT_OFFSET:-0}
+    ports:
+      - "0.0.0.0:${HTTP_PORT:-8080}:${HTTP_PORT:-8080}"
+volumes:
+  pgdata:
+
