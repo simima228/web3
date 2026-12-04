@@ -1,0 +1,8 @@
+<persistence xmlns="https://jakarta.ee/xml/ns/persistence" version="3.2">
+    <persistence-unit name="lab" transaction-type="JTA">
+        <jta-data-source>java:/jdbc/Web3</jta-data-source>
+        <properties>
+            <property name="jakarta.persistence.schema-generation.database.action" value="none"/>
+        </properties>
+    </persistence-unit>
+</persistence>
