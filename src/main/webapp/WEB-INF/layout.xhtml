@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:ui="jakarta.faces.facelets">
+<h:head>
+    <title>Контур · Лабораторная № 3</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <h:outputStylesheet name="app.css"/>
+</h:head>
+<h:body>
+    <header>
+        <div class="brand"><b>◎</b> Контур</div>
+        <div class="student">#{login.student}<small>Группа #{login.group} · Вариант #{login.variant}</small></div>
+        <h:form rendered="#{not empty sessionScope.login}">
+            <input type="hidden" name="csrf" value="#{sessionScope.csrf}"/>
+            <h:link outcome="/index" value="Проверка"/>
+            <h:link outcome="/admin" value="Область" rendered="#{sessionScope.admin}"/>
+            <h:commandButton styleClass="quiet" value="Выйти" action="#{login.signOut}"/>
+        </h:form>
+    </header>
+    <main><ui:insert name="content"/></main>
+</h:body>
+</html>

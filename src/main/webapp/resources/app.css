@@ -1,0 +1,24 @@
+* { box-sizing:border-box }
+:root { font:16px/1.5 system-ui,sans-serif; color:#192d44; background:#f3f6fa; --blue:#195edb; --line:#dae3ee }
+body { margin:0 }
+header,header form,.row { display:flex; align-items:center; gap:20px; flex-wrap:wrap }
+header { background:white; padding:16px max(5%, (100% - 1150px)/2); border-bottom:1px solid var(--line) }
+.brand { font-size:23px; font-weight:750; letter-spacing:-1px }
+.brand b,a,small { color:var(--blue) }
+.student { margin-right:auto; font-size:14px }
+small { display:block; font-size:12px; font-weight:600; letter-spacing:.04em }
+a { text-decoration:none; font-weight:600 }
+a:hover { text-decoration:underline }
+main { width:min(1150px,90%); margin:36px auto }
+.card { background:white; padding:26px; border:1px solid var(--line); border-radius:18px; box-shadow:0 6px 20px #204a7806 }
+.login { margin:10vh auto; max-width:410px; padding:36px }
+h1,h2 { letter-spacing:-.04em; margin:4px 0 20px }
+h2 { font-size:21px }
+label { display:block; font-weight:600; font-size:14px; margin:14px 0 6px }
+input,select,button { font:inherit; border:1px solid #cbd6e4; border-radius:9px; background:white; padding:10px 14px; color:inherit; width:100% }
+input[type=submit],button { background:var(--blue); color:white; border:none; font-weight:600; cursor:pointer }
+.login input[type=submit] { margin-top:22px }
+input.quiet,button.quiet { color:var(--blue); background:#eef4ff; width:auto }
+input[type=submit]:hover,button:hover { filter:brightness(.93) }
+:focus-visible { outline:3px solid #8cc4ff; outline-offset:2px }
+.error { color:#b52538; font-size:14px; padding:0; list-style:none }
