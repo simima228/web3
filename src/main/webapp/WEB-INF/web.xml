@@ -9,6 +9,10 @@
         <servlet-class>jakarta.faces.webapp.FacesServlet</servlet-class>
         <load-on-startup>1</load-on-startup>
     </servlet>
+    <servlet>
+        <servlet-name>AreaCheckServlet</servlet-name>
+        <servlet-class>ru.itmo.web3.AreaCheckServlet</servlet-class>
+    </servlet>
     <servlet-mapping>
         <servlet-name>Faces</servlet-name>
         <url-pattern>*.xhtml</url-pattern>
@@ -21,3 +25,4 @@
     <request-character-encoding>UTF-8</request-character-encoding>
     <response-character-encoding>UTF-8</response-character-encoding>
 </web-app>
+
