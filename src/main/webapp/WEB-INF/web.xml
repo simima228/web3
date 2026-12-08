@@ -13,6 +13,10 @@
         <servlet-name>AreaCheckServlet</servlet-name>
         <servlet-class>ru.itmo.web3.AreaCheckServlet</servlet-class>
     </servlet>
+    <servlet>
+        <servlet-name>HistoryExportServlet</servlet-name>
+        <servlet-class>ru.itmo.web3.HistoryExportServlet</servlet-class>
+    </servlet>
     <servlet-mapping>
         <servlet-name>Faces</servlet-name>
         <url-pattern>*.xhtml</url-pattern>
@@ -25,4 +29,3 @@
     <request-character-encoding>UTF-8</request-character-encoding>
     <response-character-encoding>UTF-8</response-character-encoding>
 </web-app>
-

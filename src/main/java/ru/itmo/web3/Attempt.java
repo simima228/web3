@@ -5,7 +5,7 @@ import java.time.Instant;
 
 @Entity
 @Table(name = "checks")
-public class Attempt {
+public class Attempt implements java.io.Serializable {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     Long id;
     String owner;
@@ -20,5 +20,5 @@ public class Attempt {
     public double getY() { return y; }
     public double getR() { return r; }
     public boolean isHit() { return hit; }
-    public String getTime() { return checked.toString(); }
+    public String getTime() { return java.time.format.DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm:ss").withZone(java.time.ZoneId.of("Europe/Moscow")).format(checked); }
 }
