@@ -1,0 +1,12 @@
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:cc="jakarta.faces.composite"
+      xmlns:h="jakarta.faces.html" xmlns:p="jakarta.faces.passthrough">
+<cc:interface>
+    <cc:attribute name="value" required="true"/>
+</cc:interface>
+<cc:implementation>
+    <h:outputLabel for="value" value="Координата Y"/>
+    <h:inputText id="value" value="#{cc.attrs.value}" required="true" requiredMessage="Введите Y"
+                 p:inputmode="decimal" p:placeholder="−3 &lt; Y &lt; 3"/>
+    <h:message for="value" styleClass="error"/>
+</cc:implementation>
+</html>

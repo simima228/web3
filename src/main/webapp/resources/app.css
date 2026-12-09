@@ -22,3 +22,38 @@ input.quiet,button.quiet { color:var(--blue); background:#eef4ff; width:auto }
 input[type=submit]:hover,button:hover { filter:brightness(.93) }
 :focus-visible { outline:3px solid #8cc4ff; outline-offset:2px }
 .error { color:#b52538; font-size:14px; padding:0; list-style:none }
+:root { --area-blue:#3589f5 }
+.workspace { display:grid; grid-template-columns: minmax(300px, 2fr) minmax(0,3fr); gap:22px; margin-bottom:22px }
+.workspace > * { min-width:0 }
+.row h2,.pages span { margin:0 auto 0 0 }
+.plot p,.empty,.pages { color:#52677e; font-size:14px }
+.plot p { margin:0; text-align:center }
+canvas { display:block; width:min(440px,100%); margin:auto; cursor:crosshair }
+.result { margin-top:20px; padding:16px; background:#f3f7fd; border-radius:12px }
+.result table { margin:8px 0 }
+.history { overflow:auto }
+.upload { cursor:pointer; color:var(--blue); margin:0; font-size:16px }
+.upload input { position:absolute; width:1px; opacity:0 }
+.upload:focus-within { outline:2px solid var(--blue) }
+.filters { margin:12px 0 24px; display:flex; flex-wrap:wrap; gap:10px; align-items:end }
+.filters label { flex:1; margin:0; min-width:132px }
+.filters label:has(input) { min-width:200px }
+.filters input,.filters select { margin-top:5px; font-size:14px; padding:9px; height:42px }
+.filters input[type=submit] { width:auto; padding-inline:15px }
+table { width:100%; border-collapse:collapse; text-align:left; font-variant-numeric:tabular-nums; font-size:14px }
+th,td { padding:12px 9px; border-bottom:1px solid var(--line); white-space:nowrap }
+th { color:#53657c; background:#f4f7fb }
+.hit,.miss { font-size:13px; font-weight:600; padding:4px 10px; border-radius:14px }
+.hit { color:#096649; background:#def6eb }
+.miss { color:#ac3646; background:#ffebed }
+.empty { padding:32px; text-align:center; background:#f4f7fb }
+.pages { margin-top:16px }
+input:disabled { opacity:.45; cursor:default }
+@media (max-width:760px) {
+    .workspace { grid-template-columns:1fr }
+    .card { padding:17px }
+    main { margin:20px auto }
+    header,.row { gap:12px }
+    h1 { font-size:26px }
+    .filters label { min-width:100% }
+}

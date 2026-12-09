@@ -1,0 +1,65 @@
+<ui:composition xmlns:ui="jakarta.faces.facelets" xmlns:h="jakarta.faces.html"
+    xmlns:f="jakarta.faces.core" xmlns:p="jakarta.faces.passthrough">
+<section class="card history">
+    <div class="row">
+        <h2>История проверок</h2>
+        <a href="#{request.contextPath}/api/history.csv">Скачать CSV ↓</a>
+        <label class="upload">Загрузить JSON ↑<input type="file" id="file" accept=".json,application/json"/></label>
+    </div>
+    <div id="uploadStatus" role="status"></div>
+    <h:form id="history">
+        <input type="hidden" name="csrf" value="#{sessionScope.csrf}"/>
+        <div class="filters">
+            <label>Область<h:selectOneMenu value="#{board.filterShape}">
+                <f:selectItem itemValue="#{null}" itemLabel="Все версии" noSelectionOption="true"/>
+                <f:selectItems value="#{board.versions}" var="version" itemLabel="№ #{version.id}" itemValue="#{version.id}"/>
+            </h:selectOneMenu></label>
+            <label>Результат<h:selectOneMenu value="#{board.hit}">
+                <f:selectItem itemValue="" itemLabel="Все"/>
+                <f:selectItem itemValue="true" itemLabel="Попадание"/>
+                <f:selectItem itemValue="false" itemLabel="Промах"/>
+            </h:selectOneMenu></label>
+            <label>С (МСК)<h:inputText p:type="datetime-local" value="#{board.from}"/></label>
+            <label>По (МСК)<h:inputText p:type="datetime-local" value="#{board.to}"/></label>
+            <label>Порядок<h:selectOneMenu value="#{board.order}">
+                <f:selectItem itemValue="new" itemLabel="Сначала новые"/>
+                <f:selectItem itemValue="old" itemLabel="Сначала старые"/>
+                <f:selectItem itemValue="shape" itemLabel="По области"/>
+                <f:selectItem itemValue="hit" itemLabel="По результату"/>
+            </h:selectOneMenu></label>
+            <h:commandButton value="Применить" action="#{board.first}">
+                <f:ajax execute="@form" render="results"/>
+            </h:commandButton>
+        </div>
+        <h:commandButton id="reload" style="display:none" action="#{board.refresh}">
+            <f:param name="csrf" value="#{sessionScope.csrf}"/><f:ajax execute="@this" render="results"/>
+        </h:commandButton>
+        <h:panelGroup layout="block" id="results">
+            <div class="error">#{board.filterMessage}</div>
+            <h:panelGroup rendered="#{empty board.rows}" layout="block" styleClass="empty">Нет проверок по выбранным условиям</h:panelGroup>
+            <h:dataTable value="#{board.rows}" var="row" rendered="#{not empty board.rows}">
+                <h:column><f:facet name="header">Время (МСК)</f:facet>#{row.time}</h:column>
+                <h:column><f:facet name="header">X</f:facet>#{row.x}</h:column>
+                <h:column><f:facet name="header">Y</f:facet>#{row.y}</h:column>
+                <h:column><f:facet name="header">R</f:facet>#{row.r}</h:column>
+                <h:column><f:facet name="header">Результат</f:facet>
+                    <span class="#{row.hit ? 'hit' : 'miss'}">#{row.hit ? 'Попадание' : 'Промах'}</span>
+                </h:column>
+                <h:column><f:facet name="header">Область</f:facet>
+                    <h:commandLink value="Открыть № #{row.shape}" action="#{board.view(row)}">
+                        <f:param name="csrf" value="#{sessionScope.csrf}"/><f:ajax execute="@this" render=":point" onevent="showPoint" resetValues="true"/>
+                    </h:commandLink>
+                </h:column>
+            </h:dataTable>
+            <div class="row pages">
+                <h:commandButton styleClass="quiet" value="Назад" action="#{board.previous}" disabled="#{board.page eq 0}">
+                    <f:param name="csrf" value="#{sessionScope.csrf}"/><f:ajax execute="@this" render="results"/>
+                </h:commandButton>
+                <h:commandButton styleClass="quiet" value="Далее" action="#{board.next}" disabled="#{not board.more}">
+                    <f:param name="csrf" value="#{sessionScope.csrf}"/><f:ajax execute="@this" render="results"/>
+                </h:commandButton>
+            </div>
+        </h:panelGroup>
+    </h:form>
+</section>
+</ui:composition>
