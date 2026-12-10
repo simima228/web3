@@ -113,11 +113,11 @@ public class Board implements Serializable {
     public Long getFilterShape() { return filterShape; }
     public void setFilterShape(Long value) { filterShape = value; }
     public String getHit() { return hit; }
-    public void setHit(String value) { hit = value; }
+    public void setHit(String value) { hit = value == null ? "" : value; }
     public String getFrom() { return from; }
-    public void setFrom(String value) { from = value; }
+    public void setFrom(String value) { from = value == null ? "" : value; }
     public String getTo() { return to; }
-    public void setTo(String value) { to = value; }
+    public void setTo(String value) { to = value == null ? "" : value; }
     public String getOrder() { return order; }
     public void setOrder(String value) { order = value; }
 }

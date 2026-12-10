@@ -4,7 +4,7 @@ const css = name => getComputedStyle(document.documentElement).getPropertyValue(
 const decimal = value => /^[+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+)$/.test(value.trim())
     ? Number(value.replace(",", ".")) : NaN;
 const read = id => decimal(byId(id).value);
-const radiusValue = () => read("point:r");
+const radiusValue = () => byId("point:r") ? read("point:r") : 3;
 const getCurrentR = () => radiusValue() > 2 && radiusValue() < 5 ? radiusValue() : 3;
 let ctx, scale;
 const step = () => scale;
@@ -45,7 +45,7 @@ function drawArea() {
 function transform(canvas) {
     return ["dx", "dy", "angle"].map(key => {
         const input = byId("edit:" + key);
-        return input ? read(input.id) || 0 : Number(canvas.dataset[key]);
+        return input ? Number.isFinite(read(input.id)) ? read(input.id) : 0 : Number(canvas.dataset[key]);
     });
 }
 
@@ -85,7 +85,7 @@ function paint() {
     drawArea();
     ctx.restore();
     const marker = byId("marker");
-    if (marker) {
+    if (marker && Number(marker.dataset.r) === radiusValue()) {
         ctx.beginPath();
         ctx.arc(CENTER + marker.dataset.x * scale, CENTER - marker.dataset.y * scale, 8, 0, Math.PI * 2);
         ctx.fillStyle = marker.dataset.hit === "true" ? "#00815a" : "#d23d40";
