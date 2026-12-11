@@ -37,7 +37,7 @@ public class Access extends HttpFilter {
                 return;
             }
         }
-        if (!"/login.xhtml".equals(path)) {
+        if (!"/login.xhtml".equals(path) && !"/register.xhtml".equals(path)) {
             if (session.getAttribute("login") == null) {
                 if (api || req.getHeader("Upgrade") != null) res.sendError(401);
                 else res.sendRedirect(req.getContextPath() + "/login.xhtml");

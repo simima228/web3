@@ -1,15 +1,17 @@
 <ui:composition xmlns:ui="jakarta.faces.facelets" xmlns:h="jakarta.faces.html"
     xmlns:f="jakarta.faces.core" xmlns:p="jakarta.faces.passthrough">
-<section class="card history">
-    <div class="row">
-        <h2>История проверок</h2>
-        <a href="#{request.contextPath}/api/history.csv">Скачать CSV ↓</a>
-        <label class="upload">Загрузить JSON ↑<input type="file" id="file" accept=".json,application/json"/></label>
-    </div>
-    <div id="uploadStatus" role="status"></div>
-    <h:form id="history">
+<h:form id="history">
+        <div class="history__head">
+            <h2 class="history__title">История проверок</h2>
+            <div class="tools">
+                <a class="btn btn__ghost" href="#{request.contextPath}/api/history.csv">Скачать CSV</a>
+                <label class="btn btn__ghost upload">Загрузить JSON<input type="file" id="file" accept=".json,application/json"/></label>
+            </div>
+        </div>
+        <div id="uploadStatus" role="status"></div>
         <input type="hidden" name="csrf" value="#{sessionScope.csrf}"/>
-        <div class="filters">
+        <details><summary>Фильтры и сортировка</summary>
+        <div class="filters field">
             <label>Область<h:selectOneMenu value="#{board.filterShape}">
                 <f:selectItem itemValue="#{null}" itemLabel="Все версии" noSelectionOption="true"/>
                 <f:selectItems value="#{board.versions}" var="version" itemLabel="№ #{version.id}" itemValue="#{version.id}"/>
@@ -27,39 +29,42 @@
                 <f:selectItem itemValue="shape" itemLabel="По области"/>
                 <f:selectItem itemValue="hit" itemLabel="По результату"/>
             </h:selectOneMenu></label>
-            <h:commandButton value="Применить" action="#{board.first}">
+            <h:commandButton styleClass="btn btn__main" value="Применить" action="#{board.first}">
                 <f:ajax execute="@form" render="results"/>
             </h:commandButton>
         </div>
+        </details>
         <h:commandButton id="reload" style="display:none" action="#{board.refresh}">
             <f:param name="csrf" value="#{sessionScope.csrf}"/><f:ajax execute="@this" render="results"/>
         </h:commandButton>
         <h:panelGroup layout="block" id="results">
             <div class="error">#{board.filterMessage}</div>
-            <h:panelGroup rendered="#{empty board.rows}" layout="block" styleClass="empty">Нет проверок по выбранным условиям</h:panelGroup>
-            <h:dataTable value="#{board.rows}" var="row" rendered="#{not empty board.rows}">
-                <h:column><f:facet name="header">Время (МСК)</f:facet>#{row.time}</h:column>
+            <div class="history__scroll">
+            <h:dataTable styleClass="history" value="#{board.rows}" var="row">
                 <h:column><f:facet name="header">X</f:facet>#{row.x}</h:column>
                 <h:column><f:facet name="header">Y</f:facet>#{row.y}</h:column>
                 <h:column><f:facet name="header">R</f:facet>#{row.r}</h:column>
                 <h:column><f:facet name="header">Результат</f:facet>
                     <span class="#{row.hit ? 'hit' : 'miss'}">#{row.hit ? 'Попадание' : 'Промах'}</span>
                 </h:column>
+                <h:column><f:facet name="header">Время (МСК)</f:facet>#{row.time}</h:column>
                 <h:column><f:facet name="header">Область</f:facet>
                     <h:commandLink value="Открыть № #{row.shape}" action="#{board.view(row)}">
                         <f:param name="csrf" value="#{sessionScope.csrf}"/><f:ajax execute="@this" render=":point" onevent="showPoint" resetValues="true"/>
                     </h:commandLink>
                 </h:column>
             </h:dataTable>
+            </div>
+            <h:panelGroup rendered="#{empty board.rows}" layout="block" styleClass="empty">Нет проверок по выбранным условиям</h:panelGroup>
             <div class="row pages">
-                <h:commandButton styleClass="quiet" value="Назад" action="#{board.previous}" disabled="#{board.page eq 0}">
+                <h:commandButton styleClass="btn btn__ghost" value="Назад" action="#{board.previous}" disabled="#{board.page eq 0}">
                     <f:param name="csrf" value="#{sessionScope.csrf}"/><f:ajax execute="@this" render="results"/>
                 </h:commandButton>
-                <h:commandButton styleClass="quiet" value="Далее" action="#{board.next}" disabled="#{not board.more}">
+                <h:commandButton styleClass="btn btn__ghost" value="Далее" action="#{board.next}" disabled="#{not board.more}">
                     <f:param name="csrf" value="#{sessionScope.csrf}"/><f:ajax execute="@this" render="results"/>
                 </h:commandButton>
             </div>
         </h:panelGroup>
     </h:form>
-</section>
+
 </ui:composition>

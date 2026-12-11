@@ -1,21 +1,33 @@
 <!DOCTYPE html>
 <html lang="ru" xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:ui="jakarta.faces.facelets">
 <h:head>
-    <title>Контур · Лабораторная № 3</title>
+    <title>Попадание точки онлайн</title>
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <link rel="preconnect" href="https://fonts.googleapis.com"/>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous"/>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@300;400;500&amp;display=swap"/>
     <h:outputStylesheet name="app.css"/>
 </h:head>
 <h:body>
-    <header>
-        <div class="brand"><b>◎</b> Контур</div>
-        <div class="student">#{login.student}<small>Группа #{login.group} · Вариант #{login.variant}</small></div>
+    <a class="skip-link" href="#main">Перейти к содержимому</a>
+    <header class="header">
+        <h1 class="header__name">Попадание точки онлайн<button type="button" class="header__name-copyright">©</button></h1>
         <h:form rendered="#{not empty sessionScope.login}">
             <input type="hidden" name="csrf" value="#{sessionScope.csrf}"/>
-            <h:link outcome="/index" value="Проверка"/>
-            <h:link outcome="/admin" value="Область" rendered="#{sessionScope.admin}"/>
-            <h:commandButton styleClass="quiet" value="Выйти" action="#{login.signOut}"/>
+            <nav class="header__nav" aria-label="Основная навигация">
+                <a class="header__nav-item" href="#{request.contextPath}/index.xhtml#form">Попадание точек</a>
+                <a class="header__nav-item" href="#{request.contextPath}/index.xhtml#history">История</a>
+                <a class="header__nav-item" href="#{request.contextPath}/index.xhtml#pricing">Тарифы</a>
+                <h:link styleClass="header__nav-item" outcome="/admin" value="Область" rendered="#{sessionScope.admin}"/>
+                <h:commandButton styleClass="header__nav-item" value="Выйти" action="#{login.signOut}"/>
+            </nav>
         </h:form>
+        <div class="header__info">
+            <p>Трикашный Максим Дмитриевич</p>
+            <p>Группа: P3214</p>
+            <p>Вариант: 10854</p>
+        </div>
     </header>
-    <main><ui:insert name="content"/></main>
+    <main id="main"><ui:insert name="content"/></main>
 </h:body>
 </html>

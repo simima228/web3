@@ -22,13 +22,8 @@ services:
       DB_URL: jdbc:postgresql://db:5432/web3
       DB_USER: web3
       DB_PASSWORD: ${DB_PASSWORD}
-      USER_PASSWORD: ${USER_PASSWORD:?Set USER_PASSWORD}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:?Set ADMIN_PASSWORD}
-      STUDENT: ${STUDENT:-}
-      STUDENT_GROUP: ${STUDENT_GROUP:-}
-      VARIANT: ${VARIANT:-}
-    command: ["/opt/wildfly/bin/standalone.sh", "-b", "0.0.0.0", "-Djboss.socket.binding.port-offset=${PORT_OFFSET:-0}"]
     ports:
-      - "0.0.0.0:${HTTP_PORT:-8080}:${HTTP_PORT:-8080}"
+      - "0.0.0.0:${HTTP_PORT:-8080}:8080"
 volumes:
   pgdata:

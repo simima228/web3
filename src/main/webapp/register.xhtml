@@ -1,0 +1,15 @@
+<ui:composition template="/WEB-INF/layout.xhtml" xmlns:ui="jakarta.faces.facelets" xmlns:h="jakarta.faces.html">
+    <ui:define name="content">
+        <h:form id="register" styleClass="login form__point field">
+            <input type="hidden" name="csrf" value="#{sessionScope.csrf}"/>
+            <h1 class="form__title">Регистрация</h1>
+            <h:outputLabel for="name" value="Логин"/>
+            <h:inputText id="name" value="#{login.name}" required="true" requiredMessage="Укажите логин" maxlength="64"/>
+            <h:outputLabel for="password" value="Пароль"/>
+            <h:inputSecret id="password" value="#{login.password}" required="true" requiredMessage="Укажите пароль"/>
+            <h:messages styleClass="error"/>
+            <h:commandButton styleClass="btn btn__main" id="submit" value="Создать аккаунт" action="#{login.register}"/>
+            <h:link outcome="/login" value="Уже есть аккаунт? Войти" styleClass="account-link"/>
+        </h:form>
+    </ui:define>
+</ui:composition>

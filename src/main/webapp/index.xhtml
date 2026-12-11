@@ -1,47 +1,58 @@
 <ui:composition template="/WEB-INF/layout.xhtml" xmlns:ui="jakarta.faces.facelets" xmlns:h="jakarta.faces.html"
     xmlns:f="jakarta.faces.core" xmlns:p="jakarta.faces.passthrough" xmlns:fields="jakarta.faces.composite/fields">
 <ui:define name="content">
-    <h1>Проверка точек</h1>
-    <h:form id="point" styleClass="workspace">
-        <input type="hidden" name="csrf" value="#{sessionScope.csrf}"/>
-        <section class="card">
-            <h2>Параметры точки</h2>
-            <h:outputLabel for="x" value="Координата X"/>
-            <h:selectOneMenu id="x" value="#{board.x}" required="true" requiredMessage="Выберите X">
-                <f:selectItem itemValue="" itemLabel="Выберите X" noSelectionOption="true"/>
-                <f:selectItems value="#{board.options}"/>
-            </h:selectOneMenu>
-            <h:message for="x" styleClass="error"/>
-            <fields:y id="y" value="#{board.y}"/>
-            <h:outputLabel for="r" value="Радиус R"/>
-            <h:inputText id="r" value="#{board.r}" p:placeholder="2 &lt; R &lt; 5" p:inputmode="decimal"
-                         required="true" requiredMessage="Введите R"/>
-            <h:message for="r" styleClass="error"/>
+    <section id="form" aria-labelledby="form-title">
+        <h2 class="form__title" id="form-title">Параметры точки</h2>
+        <h:form id="point">
+            <input type="hidden" name="csrf" value="#{sessionScope.csrf}"/>
+            <div class="form__layout">
+                <div class="form__point">
+                    <div class="field">
+                        <h:outputLabel for="x" value="Координата X"/>
+                        <h:selectOneMenu id="x" value="#{board.x}" required="true" requiredMessage="Выберите X">
+                            <f:selectItem itemValue="" itemLabel="Выберите X" noSelectionOption="true"/>
+                            <f:selectItems value="#{board.options}"/>
+                        </h:selectOneMenu>
+                        <h:message for="x" styleClass="error"/>
+                    </div>
+                    <div class="field"><fields:y id="y" value="#{board.y}"/></div>
+                    <div class="field">
+                        <h:outputLabel for="r" value="Радиус R"/>
+                        <h:inputText id="r" value="#{board.r}" p:placeholder="2...5" p:inputmode="decimal"
+                                     required="true" requiredMessage="Введите R"/>
+                        <h:message for="r" styleClass="error"/>
+                    </div>
+                    <div class="actions">
+                        <h:commandButton id="check" styleClass="btn btn__main" value="Отправить" action="#{board.check}" onclick="if (!validPoint()) return false">
+                            <f:ajax execute="@form" render="@form :history:results" onevent="paintAfter"/>
+                        </h:commandButton>
+                    </div>
+                </div>
+                <div class="canvas__wrap">
+                    <canvas id="canvas" width="400" height="400" data-dx="#{board.current.dx}" data-dy="#{board.current.dy}"
+                            data-angle="#{board.current.degrees}" aria-label="Координатная плоскость с областью. Клик ставит точку."></canvas>
+                </div>
+            </div>
+            <div class="plot">
+                <h2>Область № #{board.current.id}</h2>
+                <h:commandLink value="К последней версии" action="#{board.latest}">
+                    <f:param name="csrf" value="#{sessionScope.csrf}"/>
+                    <f:ajax execute="@this" render="@form" onevent="paintAfter" resetValues="true"/>
+                </h:commandLink>
+            </div>
             <p class="error" role="alert" id="feedback">#{board.message}</p>
-            <h:commandButton id="check" value="Проверить точку" action="#{board.check}" onclick="if (!validPoint()) return false">
-                <f:ajax execute="@form" render="@form :history:results" onevent="paintAfter"/>
-            </h:commandButton>
-            <h:panelGroup layout="block" rendered="#{board.last ne null}" styleClass="result">
+            <h:panelGroup layout="block" rendered="#{board.last ne null}" styleClass="result #{board.success ? 'result__hit' : 'result__miss'}">
                 <strong>#{board.success ? 'Попадание' : 'Промах'}</strong>
                 <table><thead><tr><th>X</th><th>Y</th><th>R</th></tr></thead>
                     <tbody><tr><td>#{board.last.x()}</td><td>#{board.last.y()}</td><td>#{board.last.r()}</td></tr></tbody>
                 </table>
-                <a href="#point">К форме проверки</a>
+                <a href="#form">К форме проверки</a>
                 <span id="marker" data-r="#{board.last.r()}" data-x="#{board.last.x()}" data-y="#{board.last.y()}" data-hit="#{board.success}"></span>
             </h:panelGroup>
-        </section>
-        <section class="card plot">
-            <div class="row"><h2>Область № #{board.current.id}</h2>
-                <h:commandLink value="К последней версии" action="#{board.latest}">
-                    <f:param name="csrf" value="#{sessionScope.csrf}"/><f:ajax execute="@this" render="@form" onevent="paintAfter" resetValues="true"/>
-                </h:commandLink>
-            </div>
-            <canvas id="canvas" width="600" height="600" data-dx="#{board.current.dx}" data-dy="#{board.current.dy}"
-                    data-angle="#{board.current.degrees}" aria-label="Область на координатной плоскости"></canvas>
-            <p>Укажите R и нажмите на график. X округляется до ближайшего значения списка.</p>
-        </section>
-    </h:form>
+        </h:form>
+    </section>
     <ui:include src="/WEB-INF/history.xhtml"/>
+    <ui:include src="/WEB-INF/pricing.xhtml"/>
     <h:outputScript name="plot.js" target="body"/>
     <h:outputScript name="history.js" target="body"/>
 </ui:define>

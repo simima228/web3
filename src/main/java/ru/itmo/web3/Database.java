@@ -26,25 +26,20 @@ public class Database {
                 }
                 s.executeUpdate("insert into schema_history values(" + version + ")");
             }
-            seed(c, "user", false);
-            seed(c, "admin", true);
+            seedAdmin(c);
         } catch (Exception ex) {
             throw new IllegalStateException("Ошибка подготовки БД", ex);
         }
     }
 
-    private void seed(Connection c, String login, boolean admin) throws SQLException {
-        try (var query = c.prepareStatement("select 1 from accounts where login=?")) {
-            query.setString(1, login);
+    private void seedAdmin(Connection c) throws SQLException {
+        try (var query = c.prepareStatement("select 1 from accounts where login='admin'")) {
             try (var rs = query.executeQuery()) { if (rs.next()) return; }
         }
-        String variable = admin ? "ADMIN_PASSWORD" : "USER_PASSWORD";
-        String password = System.getenv(variable);
-        if (password == null || password.isBlank()) throw new IllegalStateException(variable);
-        try (var insert = c.prepareStatement("insert into accounts values(?,?,?)")) {
-            insert.setString(1, login);
-            insert.setString(2, Passwords.create(password));
-            insert.setBoolean(3, admin);
+        String password = System.getenv("ADMIN_PASSWORD");
+        if (password == null || password.isBlank()) throw new IllegalStateException("ADMIN_PASSWORD");
+        try (var insert = c.prepareStatement("insert into accounts(login,digest,admin) values('admin',?,true)")) {
+            insert.setString(1, Passwords.create(password));
             insert.executeUpdate();
         }
     }

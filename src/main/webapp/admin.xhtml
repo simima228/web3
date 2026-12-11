@@ -1,10 +1,11 @@
 <ui:composition template="/WEB-INF/layout.xhtml" xmlns:ui="jakarta.faces.facelets" xmlns:h="jakarta.faces.html"
     xmlns:f="jakarta.faces.core" xmlns:p="jakarta.faces.passthrough">
 <ui:define name="content">
-    <h1>Редактор области</h1>
-    <h:form id="edit" styleClass="workspace">
+    <section id="form">
+    <h1 class="form__title">Редактор области</h1>
+    <h:form id="edit" styleClass="form__layout">
         <input type="hidden" name="csrf" value="#{sessionScope.csrf}"/>
-        <section class="card">
+        <section class="editor field">
             <small>ЧЕРНОВИК · #{editor.revision}</small>
             <h2>Преобразование</h2>
             <h:outputLabel for="dx" value="Смещение по X"/>
@@ -16,17 +17,18 @@
             <h:messages styleClass="error"/>
             <p id="status" role="status" class="#{editor.conflict ? 'error' : ''}">#{editor.message}</p>
             <div class="row">
-                <h:commandButton id="save" styleClass="quiet" value="Сохранить черновик" action="#{editor.save}" disabled="#{editor.conflict}"/>
-                <h:commandButton id="publish" value="Опубликовать" action="#{editor.publish}" disabled="#{editor.conflict}"/>
+                <h:commandButton id="save" styleClass="btn btn__ghost" value="Сохранить черновик" action="#{editor.save}" disabled="#{editor.conflict}"/>
+                <h:commandButton id="publish" styleClass="btn btn__main" value="Опубликовать" action="#{editor.publish}" disabled="#{editor.conflict}"/>
                 <h:link value="Загрузить актуальный черновик" outcome="/admin"/>
             </div>
         </section>
-        <section class="card plot">
+        <section class="preview">
             <h2>Предпросмотр</h2>
-            <canvas id="canvas" width="600" height="600" aria-label="Предпросмотр преобразования"></canvas>
+            <div class="canvas__wrap"><canvas id="canvas" width="400" height="400" aria-label="Предпросмотр преобразования"></canvas></div>
             <p>Радиус предпросмотра R = 3. Публикация создаёт новую версию.</p>
         </section>
     </h:form>
+    </section>
     <h:outputScript name="plot.js" target="body"/>
 </ui:define>
 </ui:composition>

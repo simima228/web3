@@ -1,6 +1,11 @@
 const byId = id => document.getElementById(id);
-const SIZE = 600, CENTER = SIZE / 2;
-const css = name => getComputedStyle(document.documentElement).getPropertyValue(name);
+const SIZE = 400;
+const PADDING = 20;
+const UNIT_RATIO = 0.35;
+const CENTER = SIZE / 2;
+const MINOR = 0.5;
+const MAJOR = 1;
+const css = name => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 const decimal = value => /^[+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+)$/.test(value.trim())
     ? Number(value.replace(",", ".")) : NaN;
 const read = id => decimal(byId(id).value);
@@ -8,6 +13,46 @@ const radiusValue = () => byId("point:r") ? read("point:r") : 3;
 const getCurrentR = () => radiusValue() > 2 && radiusValue() < 5 ? radiusValue() : 3;
 let ctx, scale;
 const step = () => scale;
+
+let flagShown = false;
+const toCanvasX = x => CENTER + x * step();
+const toCanvasY = y => CENTER - y * step();
+
+function drawGrid() {
+    const scale = step();
+
+    ctx.save();
+    ctx.lineWidth = 1;
+
+    for (const [unitStep, color] of [[MINOR, css("--grid-light")], [MAJOR, css("--grid")]]) {
+        const cell = unitStep * scale;
+        if (cell < 2) continue;
+        const n = Math.ceil(CENTER / cell);
+
+        ctx.strokeStyle = color;
+        ctx.beginPath();
+
+        for (let i = -n; i <= n; i++) {
+            if (i === 0) {
+                continue;
+            }
+            if (unitStep === MINOR && i % 2 === 0) {
+                continue;
+            }
+
+            const v = Math.round(toCanvasX(i * unitStep)) + 0.5;
+            const h = Math.round(toCanvasY(i * unitStep)) + 0.5;
+            ctx.moveTo(v, 0);
+            ctx.lineTo(v, SIZE);
+            ctx.moveTo(0, h);
+            ctx.lineTo(SIZE, h);
+        }
+
+        ctx.stroke();
+    }
+
+    ctx.restore();
+}
 
 function drawArea() {
     const radius = getCurrentR() * step();
@@ -42,6 +87,141 @@ function drawArea() {
     ctx.restore();
 }
 
+function drawArrow(fromX, fromY, toX, toY, options = {}) {
+    const {
+        length = 12,
+        width = 5,
+        notch = 3,
+        color = css("--border-blue"),
+    } = options;
+
+    const angle = Math.atan2(toY - fromY, toX - fromX);
+
+    ctx.save();
+    ctx.fillStyle = color;
+    ctx.translate(toX, toY);
+    ctx.rotate(angle);
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.lineTo(-length, -width);
+    ctx.lineTo(-length + notch, 0);
+    ctx.lineTo(-length, width);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+}
+
+function drawAxis(x1, y1, x2, y2, options = {}) {
+    const { color = css("--border-blue"), lineWidth = 2, length = 12 } = options;
+
+    const angle = Math.atan2(y2 - y1, x2 - x1);
+    const endX = x2 - Math.cos(angle) * length;
+    const endY = y2 - Math.sin(angle) * length;
+
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = lineWidth;
+    ctx.beginPath();
+    ctx.moveTo(x1, y1);
+    ctx.lineTo(endX, endY);
+    ctx.stroke();
+    ctx.restore();
+
+    drawArrow(x1, y1, x2, y2, {color, length, ...options});
+}
+
+function drawLabels() {
+    const r = getCurrentR();
+    const labels = [
+        [r, r],
+        [r / 2, r / 2],
+        [-r / 2, -r / 2],
+        [-r, -r],
+    ];
+
+    ctx.save();
+    ctx.font = "12px Rubik, sans-serif";
+
+    for (const [value, label] of labels) {
+        const px = toCanvasX(value);
+        const py = toCanvasY(value);
+
+        ctx.strokeStyle = css("--border-blue");
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(px + 0.5, CENTER - 6);
+        ctx.lineTo(px + 0.5, CENTER + 6);
+        ctx.moveTo(CENTER - 6, py + 0.5);
+        ctx.lineTo(CENTER + 6, py + 0.5);
+        ctx.stroke();
+
+        ctx.lineWidth = 3;
+        ctx.strokeStyle = css("--canvas-bg");
+        ctx.fillStyle = css("--blue");
+
+        ctx.textAlign = "center";
+        ctx.textBaseline = "top";
+        ctx.strokeText(label, px, CENTER + 9);
+        ctx.fillText(label, px, CENTER + 9);
+
+        ctx.textAlign = "right";
+        ctx.textBaseline = "middle";
+        ctx.strokeText(label, CENTER - 9, py);
+        ctx.fillText(label, CENTER - 9, py);
+    }
+
+    ctx.fillStyle = css("--border-blue");
+    ctx.font = "500 14px Rubik, sans-serif";
+    ctx.textAlign = "right";
+    ctx.textBaseline = "top";
+    ctx.fillText("X", SIZE - PADDING, CENTER + 9);
+    ctx.textAlign = "left";
+    ctx.fillText("Y", CENTER + 9, PADDING);
+
+    ctx.restore();
+}
+
+function drawFlag() {
+    const h = SIZE * 8 / 11;
+    const unit = h / 160;
+    const radius = 27.5 * unit;
+    const blue = "#0038b8";
+
+    ctx.save();
+    ctx.globalAlpha = 0.1;
+    ctx.translate(0, (SIZE - h) / 2);
+
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, SIZE, h);
+
+    ctx.fillStyle = blue;
+    ctx.fillRect(0, 15 * unit, SIZE, 25 * unit);
+    ctx.fillRect(0, h - 40 * unit, SIZE, 25 * unit);
+
+    ctx.strokeStyle = blue;
+    ctx.lineWidth = 5.5 * unit;
+    ctx.lineJoin = "miter";
+
+    for (const offset of [0, Math.PI]) {
+        ctx.beginPath();
+        for (let k = 0; k < 3; k++) {
+            const angle = offset - Math.PI / 2 + k * 2 * Math.PI / 3;
+            const x = SIZE / 2 + radius * Math.cos(angle);
+            const y = h / 2 + radius * Math.sin(angle);
+
+            if (k === 0) {
+                ctx.moveTo(x, y);
+            } else {
+                ctx.lineTo(x, y);
+            }
+        }
+        ctx.closePath();
+        ctx.stroke();
+    }
+
+    ctx.restore();
+}
+
 function transform(canvas) {
     return ["dx", "dy", "angle"].map(key => {
         const input = byId("edit:" + key);
@@ -55,43 +235,28 @@ function paint() {
     ctx = canvas.getContext("2d");
     const [dx, dy, angle] = transform(canvas);
     const r = getCurrentR();
-    const extent = Math.max(3.4, Math.abs(dx) + r, Math.abs(dy) + r);
-    scale = 268 / extent;
+    const extent = Math.max(Math.abs(dx), Math.abs(dy)) + r;
+    scale = Math.min((CENTER - PADDING) * UNIT_RATIO * 2 / r, (CENTER - PADDING) / extent);
     ctx.clearRect(0, 0, SIZE, SIZE);
-    ctx.font = "16px system-ui";
-    ctx.fillStyle = "#52677e";
-    ctx.lineWidth = 1;
-    const spacing = Math.max(1, Math.ceil(extent / 6));
-    for (let i = -6; i <= 6; i++) {
-        const n = i * spacing;
-        const pos = CENTER + n * scale;
-        if (pos < 14 || pos > SIZE - 14) continue;
-        ctx.strokeStyle = i ? "#e1e9f4" : "#334d6b";
-        ctx.beginPath();
-        ctx.moveTo(6, pos); ctx.lineTo(SIZE - 6, pos);
-        ctx.moveTo(pos, 6); ctx.lineTo(pos, SIZE - 6);
-        ctx.stroke();
-        if (i) {
-            ctx.fillText(n, pos - 5, CENTER + 21);
-            ctx.fillText(-n, CENTER + 7, pos - 5);
-        }
-    }
-    ctx.fillText("X", 580, 288);
-    ctx.fillText("Y", 277, 20);
+    if (flagShown) drawFlag();
+    drawGrid();
     ctx.save();
     ctx.translate(CENTER + dx * scale, CENTER - dy * scale);
     ctx.rotate(-(angle % 360) * Math.PI / 180);
     ctx.translate(-CENTER, -CENTER);
     drawArea();
     ctx.restore();
+    drawAxis(PADDING, CENTER, SIZE - PADDING, CENTER);
+    drawAxis(CENTER, SIZE - PADDING, CENTER, PADDING);
+    drawLabels();
     const marker = byId("marker");
     if (marker && Number(marker.dataset.r) === radiusValue()) {
         ctx.beginPath();
-        ctx.arc(CENTER + marker.dataset.x * scale, CENTER - marker.dataset.y * scale, 8, 0, Math.PI * 2);
-        ctx.fillStyle = marker.dataset.hit === "true" ? "#00815a" : "#d23d40";
+        ctx.arc(CENTER + marker.dataset.x * scale, CENTER - marker.dataset.y * scale, 5, 0, Math.PI * 2);
+        ctx.fillStyle = marker.dataset.hit === "true" ? css("--hit") : css("--miss");
         ctx.fill();
         ctx.lineWidth = 3;
-        ctx.strokeStyle = "white";
+        ctx.strokeStyle = css("--grid");
         ctx.stroke();
     }
 }
@@ -125,6 +290,12 @@ document.addEventListener("input", event => {
 function paintAfter(data) { if (data.status === "success") paint(); }
 function showPoint(data) {
     paintAfter(data);
-    if (data.status === "success") byId("point").scrollIntoView();
+    if (data.status === "success") byId("form").scrollIntoView();
 }
 paint();
+
+document.querySelector(".header__name-copyright").addEventListener("click", () => {
+    flagShown = !flagShown;
+    paint();
+});
+document.fonts.ready.then(paint);

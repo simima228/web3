@@ -1,0 +1,65 @@
+<ui:composition xmlns:ui="jakarta.faces.facelets">
+    <section id="pricing" aria-labelledby="pricing-title">
+        <div class="history__head">
+            <h2 class="history__title" id="pricing-title">Тарифы</h2>
+        </div>
+
+        <p class="pricing__lead">
+            Проверка попадания точки в область — теперь ещё лучше.
+        </p>
+
+        <div class="pricing">
+            <article class="plan">
+                <h3 class="plan__name">Базовый</h3>
+                <p class="plan__price">0₽ <span class="plan__period">навсегда</span></p>
+                <ul class="plan__list">
+                    <li>Одна проверка точки в секунду</li>
+                    <li>Радиусы только целые</li>
+                    <li>История проверок на сервере</li>
+                    <li>Ось X и ось Y включены</li>
+                    <li class="plan__list-off">Поддержка отсутствует</li>
+                </ul>
+                <button type="button" class="btn btn__ghost plan__btn" disabled="disabled">Уже подключён</button>
+            </article>
+
+            <article class="plan plan--featured">
+                <p class="plan__badge">Выбор 9 из 10 студентов</p>
+                <h3 class="plan__name">Pro</h3>
+                <p class="plan__price">$25 <span class="plan__period">в месяц</span></p>
+                <ul class="plan__list">
+                    <li>Безлимитные проверки точек</li>
+                    <li>Дробные радиусы: 1.5, 2.5, 3.5</li>
+                    <li>Экспорт истории в CSV</li>
+                    <li>Тёмная тема координатной плоскости</li>
+                    <li>Приоритетное вычисление x² + y² ≤ R²/4</li>
+                </ul>
+                <a class="btn btn__main plan__btn" href="https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+                   target="_blank" rel="noopener noreferrer"
+                   aria-label="Оформить подписку, откроется в новой вкладке">Оформить подписку</a>
+            </article>
+
+            <article class="plan">
+                <h3 class="plan__name">Enterprise</h3>
+                <p class="plan__price">По запросу <span class="plan__period">от 3 семестров</span></p>
+                <ul class="plan__list">
+                    <li>Персональная четверть координатной плоскости</li>
+                    <li>SLA 99.9 % на попадание точки</li>
+                    <li>Выделенный менеджер по промахам</li>
+                    <li>Развёртывание на вашем Helios</li>
+                    <li>Аудит формулы преподавателем</li>
+                </ul>
+                <a class="btn btn__ghost plan__btn" href="https://www.youtube.com/watch?v=dQw4w9WgXcQ"
+                   target="_blank" rel="noopener noreferrer"
+                   aria-label="Связаться с отделом продаж, откроется в новой вкладке">Связаться с отделом продаж</a>
+            </article>
+        </div>
+    </section>
+
+
+<footer class="footer">
+    <p style="color: red">
+        VP когда надо показать inline-стиль: Аэээээ
+    </p>
+</footer>
+
+</ui:composition>
